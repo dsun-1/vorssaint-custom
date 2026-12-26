@@ -16,6 +16,8 @@ struct EnergySettings: View {
     @ObservedObject private var extraBrightness = ExtraBrightnessService.shared
     @ObservedObject private var brightness = BrightnessService.shared
     @AppStorage(DefaultsKey.brightnessControlEnabled) private var brightnessEnabled = false
+    @AppStorage(DefaultsKey.brightnessRightCommandShortcuts) private var rightCommandShortcuts = false
+    @AppStorage(DefaultsKey.brightnessWarmthEnabled) private var warmthEnabled = false
     @AppStorage(DefaultsKey.brightnessKeysEnabled) private var brightnessKeysEnabled = false
     @AppStorage(DefaultsKey.brightnessOSDEnabled) private var brightnessOSDEnabled = false
     @AppStorage(DefaultsKey.displayVolumeEnabled) private var displayVolume = false
@@ -58,6 +60,14 @@ struct EnergySettings: View {
                 if (focus == nil || focus == .brightness), AppFeature.brightness.isAvailable {
                     displaysCard
                         .settingsSectionAnchor(.brightness, cornerRadius: 16)
+                    warmthCard
+                    SettingsCard {
+                        Toggle(FeatureStrings.brightness(l10n.language).rightCommandShortcuts,
+                               isOn: $rightCommandShortcuts)
+                            .onChange(of: rightCommandShortcuts) { _, _ in brightness.syncWithPreferences() }
+                        Text(FeatureStrings.brightness(l10n.language).rightCommandCaption)
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 if (focus == nil || focus == .extraBrightness), AppFeature.extraBrightness.isAvailable {
                     extraBrightnessCard
@@ -401,6 +411,29 @@ struct EnergySettings: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+            }
+        }
+    }
+
+    private var warmthCard: some View {
+        let strings = FeatureStrings.brightness(l10n.language)
+        return SettingsCard {
+            SettingsRow(symbol: "sun.haze", title: strings.warmth) {
+                Toggle(strings.warmth, isOn: $warmthEnabled)
+                    .labelsHidden()
+                    .onChange(of: warmthEnabled) { _, _ in
+                        brightness.syncWithPreferences()
+                    }
+            }
+            if warmthEnabled {
+                DisplayWarmthControls()
+                    .padding(.leading, settingsRowTextInset)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(strings.warmth)
+            }
+            if brightness.warmthFailed {
+                Text(strings.warmthFailed).font(.caption).foregroundStyle(.red)
+                    .padding(.leading, settingsRowTextInset)
             }
         }
     }

@@ -278,6 +278,18 @@ enum DefaultsKey {
     // Per-monitor connections where the lower end of the brightness slider
     // also dims the picture below the panel's hardware minimum.
     static let brightnessExtendedDimmingPaths = "brightnessExtendedDimmingPaths"
+    static let brightnessRightCommandShortcuts = "brightnessRightCommandShortcuts"
+    static let brightnessWarmthEnabled = "brightnessWarmthEnabled"
+    static let brightnessWarmthLevel = "brightnessWarmthLevel"
+    static let brightnessWarmthFollowsNightShift = "brightnessWarmthFollowsNightShift"
+    static let brightnessWarmthMode = "brightnessWarmthDashboardMode"
+    static let brightnessWarmthGlobalTemperature = "brightnessWarmthGlobalTemperature"
+    static let brightnessWarmthGlobalBrightness = "brightnessWarmthGlobalBrightness"
+    static let brightnessWarmthDayTemperature = "brightnessWarmthDayTemperature"
+    static let brightnessWarmthDayBrightness = "brightnessWarmthDayBrightness"
+    static let brightnessWarmthNightBrightness = "brightnessWarmthNightBrightness"
+    static let brightnessWarmthZIP = "brightnessWarmthZIP"
+    static let brightnessWarmthTransitionMinutes = "brightnessWarmthTransitionMinutes"
     // Displays this app switched off, so a run that ends without putting them
     // back can be repaired on the next start instead of needing a replug.
     static let displaysSwitchedOff = "displaysSwitchedOff"
@@ -536,6 +548,7 @@ enum DefaultsKey {
     // Menu panel layout — the order the major sections appear in and which are
     // collapsed, both comma-joined section ids (see PanelSectionID). Absent keys
     // mean the canonical order and nothing collapsed, so no defaults registration.
+    static let dismissedUpdateBannerVersion = "dismissedUpdateBannerVersion"
     static let panelSectionOrder = "panelSectionOrder"
     static let panelUtilityOrder = "panelUtilityOrder"
     static let panelControlOrder = "panelControlOrder"
@@ -1470,6 +1483,16 @@ enum Defaults {
         DefaultsKey.ddcVolumeMinimum: 0,
         DefaultsKey.ddcVolumeMaximum: 100,
         DefaultsKey.brightnessKeyStep: BrightnessSupport.KeyStep.standard.rawValue,
+        DefaultsKey.brightnessRightCommandShortcuts: false,
+        DefaultsKey.brightnessWarmthEnabled: false,
+        DefaultsKey.brightnessWarmthLevel: 0.5,
+        DefaultsKey.brightnessWarmthFollowsNightShift: true,
+        DefaultsKey.brightnessWarmthMode: BrightnessSupport.WarmthMode.custom.rawValue,
+        DefaultsKey.brightnessWarmthDayTemperature: 6500,
+        DefaultsKey.brightnessWarmthDayBrightness: 1.0,
+        DefaultsKey.brightnessWarmthNightBrightness: 0.8,
+        DefaultsKey.brightnessWarmthZIP: "",
+        DefaultsKey.brightnessWarmthTransitionMinutes: BrightnessSupport.WarmthSchedule.defaultTransitionMinutes,
         DefaultsKey.displayBrightnessShortcutsEnabled: false,
         DefaultsKey.displayBrightnessDecreaseShortcut: "shift+command:27",
         DefaultsKey.displayBrightnessIncreaseShortcut: "shift+command:24",

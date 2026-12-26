@@ -209,8 +209,9 @@ final class StatusItemController {
             .store(in: &cancellables)
 
         UpdateService.shared.$state
+            .combineLatest(UpdateService.shared.$dismissedNoticeVersion)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.updateIconAppearance() }
+            .sink { [weak self] _ in self?.refresh() }
             .store(in: &cancellables)
 
         let micMute = MicMuteService.shared
@@ -391,12 +392,7 @@ final class StatusItemController {
     private func updateIconAppearance() {
         guard let button = statusItem?.button else { return }
         let defaults = UserDefaults.standard
-        let updateAvailable: Bool
-        if case .available = UpdateService.shared.state {
-            updateAvailable = true
-        } else {
-            updateAvailable = false
-        }
+        let updateAvailable = UpdateService.shared.showsAvailableUpdateNotice
         let micBadgeActive = renderedMicBadgeActive
         let optionEnabled = defaults.bool(forKey: DefaultsKey.menuBarHideIconWithMetrics)
         let separateMetrics = defaults.bool(forKey: DefaultsKey.menuBarSeparateMetrics)
@@ -629,12 +625,7 @@ final class StatusItemController {
             // would be pure dead padding on the item's left edge. Same
             // decision inputs as updateIconAppearance, with a sentinel length:
             // the title is known non-empty on this branch.
-            let updateAvailable: Bool
-            if case .available = UpdateService.shared.state {
-                updateAvailable = true
-            } else {
-                updateAvailable = false
-            }
+            let updateAvailable = UpdateService.shared.showsAvailableUpdateNotice
             let signal = updateAvailable || renderedMicBadgeActive
             let glyphHidden = (MenuBarSpacingSupport.islandHidesStatusIcon(
                 in: defaults, hiddenInFullscreen: islandHiddenInFullscreen) && !signal)

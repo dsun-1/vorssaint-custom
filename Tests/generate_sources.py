@@ -3188,6 +3188,12 @@ def main():
           + "var blue: [CGGammaValue] = [1]; var count: UInt32 = 1; var fingerprint: String; var needsVerification = false }\n"
           + "var gammaBaselines: [CGDirectDisplayID: GammaTable] = [:]\n"
           + "var dimmedDisplays = Set<CGDirectDisplayID>()\n"
+          + "var adjustedGammaDisplays = Set<CGDirectDisplayID>()\n"
+          + "var appliedGammaScales: [CGDirectDisplayID: SIMD3<Float>] = [:]\n"
+          + "var gammaPictureLevels: [CGDirectDisplayID: Double] = [:]\n"
+          + "var running = true\nvar warmthApplyPending = false\nvar warmthFailed = false\n"
+          + "func applyWarmth(to ids: [CGDirectDisplayID]) -> Bool {\n"
+          + "events.append(\"warmth:\\(ids.sorted())\"); return softwareSucceeds\n}\n"
           + "var softwareSucceeds = true\nvar ddcSucceeds = true\nvar events: [String] = []\n"
           + "var forgottenWriteOnlyPaths: [String] = []\nvar refreshes = 0\n"
           + "static func displayFingerprint(_ id: CGDirectDisplayID) -> String { \"display-\\(id)\" }\n"
@@ -3208,9 +3214,25 @@ def main():
           + declaration(brightness, "    func setSoftwareDimmingPreferred(")
           + declaration(brightness, "    func setExtendedDimmingPreferred(")
           + declaration(brightness, "    private func restoreAllGamma(").replace("private func", "func", 1)
+          + declaration(brightness, "    private func requestWarmthUpdate(").replace("private func", "func", 1)
           + declaration(brightness, "    private func forcedSoftwarePaths(")
           + declaration(brightness, "    private func writeDDCLuminance(")
           + declaration(brightness, "    private func writeExtendedBrightness(").replace("private func", "func", 1)
+          + "}\n}\n")
+
+    write("ExternalWarmth.swift", "import CoreGraphics\nimport Foundation\n\n"
+          + "extension SoftwareDimmingRouteContract {\nfinal class WarmthService {\n"
+          + "var displayControlEnabled = true\nvar displayAppearance = BrightnessSupport.WarmthAppearance(temperature: 4600, brightness: 1)\n"
+          + "var adjustedGammaDisplays = Set<CGDirectDisplayID>()\n"
+          + "var gammaPictureLevels: [CGDirectDisplayID: Double] = [:]\n"
+          + "var active = Set<CGDirectDisplayID>()\nvar asleep = Set<CGDirectDisplayID>()\n"
+          + "var applications: [(CGDirectDisplayID, Double)] = []\n"
+          + "func CGDisplayIsBuiltin(_ id: CGDirectDisplayID) -> Int { 0 }\n"
+          + "func CGDisplayIsActive(_ id: CGDirectDisplayID) -> Int { active.contains(id) ? 1 : 0 }\n"
+          + "func CGDisplayIsAsleep(_ id: CGDirectDisplayID) -> Int { asleep.contains(id) ? 1 : 0 }\n"
+          + "func captureGammaBaselineIfNeeded(_ id: CGDirectDisplayID) {}\n"
+          + "func applySoftwareDim(_ id: CGDirectDisplayID, value: Double) -> Bool { applications.append((id, value)); return true }\n"
+          + declaration(brightness, "    private func applyWarmth(").replace("private func", "func", 1)
           + "}\n}\n")
 
     keep_awake = "Sources/Vorssaint/Services/KeepAwakeManager.swift"

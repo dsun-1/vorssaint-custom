@@ -196,6 +196,7 @@ final class PreciseVolumeRollerService: ObservableObject {
             return true
         }
         Self.postFineStep(volumePress.keyCode)
+        Self.postFineStep(volumePress.keyCode)
         return true
     }
 
@@ -386,7 +387,8 @@ final class PreciseVolumeRollerService: ObservableObject {
             setting: UserDefaults.standard.bool(forKey: "com.apple.sound.beep.feedback"),
             option: event.flags.contains(.maskAlternate), shift: event.flags.contains(.maskShift))
             ? (code, step, nil, false, false) : nil
-        let fine = precise || (event.flags.contains(.maskAlternate) && event.flags.contains(.maskShift))
+        let fineModifiers = event.flags.contains(.maskAlternate) && event.flags.contains(.maskShift)
+        let fine = precise || fineModifiers
         let fallback = event.copy()
         let lifetime = mixer.currentOutputControlLifetime
         // CoreAudio can wait for a reconnecting device. Never hold the event
@@ -413,6 +415,10 @@ final class PreciseVolumeRollerService: ObservableObject {
                     fallback.setIntegerValueField(.eventSourceUserData, value: PreciseVolumeKeyEvents.postedMarker)
                     fallback.post(tap: .cgSessionEventTap)
                     Self.postForwardedRelease(code, flags: fallback.flags)
+                    if precise, key.rollerDirection != nil {
+                        fallback.post(tap: .cgSessionEventTap)
+                        Self.postForwardedRelease(code, flags: fallback.flags)
+                    }
                 }
             }
             // Both keys start from the device's own reading, so the island
@@ -429,7 +435,10 @@ final class PreciseVolumeRollerService: ObservableObject {
             } else if mixer.systemOutputVolume != nil {
                 let direction = key == .volumeUp ? 1 : -1
                 mixer.requestOutputStep(level: {
-                    NotchSupport.volumeLevel(current: $0, direction: direction, fine: fine)
+                    if precise && !fineModifiers {
+                        return min(1, max(0, $0 + Double(direction) / 32))
+                    }
+                    return NotchSupport.volumeLevel(current: $0, direction: direction, fine: fine)
                 }, completion: { result in
                     completion(result)
                     if result == .applied { NotchService.shared.showCurrentVolume() }

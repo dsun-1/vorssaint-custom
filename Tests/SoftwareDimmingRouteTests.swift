@@ -80,6 +80,111 @@ enum SoftwareDimmingRouteTests {
     }
 
     static func run(expect: (Bool, String) -> Void) {
+        let sunset = Date(timeIntervalSince1970: 1_800_000_000)
+        var fade = BrightnessSupport.WarmthTransition(start: sunset)
+        fade.follow(true, at: sunset)
+        expect(fade.value(at: sunset) == 0 && fade.isFading(at: sunset),
+               "sunset begins at neutral without a jump")
+        let midpoint = sunset.addingTimeInterval(900)
+        expect(fade.value(at: midpoint) == 0.5 && fade.value(at: sunset.addingTimeInterval(1800)) == 1,
+               "evening fade reaches half at 15 minutes and full at 30")
+        let original = fade
+        fade.follow(true, at: midpoint)
+        expect(fade == original, "repeat notifications and intensity adjustments do not restart the envelope")
+        let restored = try? JSONDecoder().decode(BrightnessSupport.WarmthTransition.self,
+                                                from: JSONEncoder().encode(fade))
+        expect(restored?.value(at: midpoint) == 0.5 && restored?.isValid == true,
+               "saved transition resumes at elapsed progress after restart")
+        expect(restored?.value(at: sunset.addingTimeInterval(7200)) == 1
+               && restored?.isFading(at: sunset.addingTimeInterval(7200)) == false,
+               "wake after the transition catches up and needs no timer")
+        fade.follow(false, at: midpoint)
+        expect(fade.value(at: midpoint) == 0.5
+               && fade.value(at: midpoint.addingTimeInterval(900)) == 0.25
+               && fade.value(at: midpoint.addingTimeInterval(1800)) == 0,
+               "reversal fades from the current value without jumping")
+        var morning = original
+        let sunrise = sunset.addingTimeInterval(12 * 3600)
+        morning.follow(false, at: sunrise)
+        expect(morning.value(at: sunrise) == 1
+               && morning.value(at: sunrise.addingTimeInterval(900)) == 0.5
+               && morning.value(at: sunrise.addingTimeInterval(1800)) == 0,
+               "sunrise fades back to neutral over 30 minutes")
+        expect(original.value(at: sunset.addingTimeInterval(-100)) == 0,
+               "backward clock adjustments never extrapolate beyond the start")
+        let invalid = BrightnessSupport.WarmthTransition(start: sunset, from: .nan, target: 1)
+        expect(!invalid.isValid, "invalid persisted progress is rejected")
+        expect(original.value(at: midpoint) * 0.8 == 0.4,
+               "changing selected intensity preserves the halfway schedule progress")
+        Context.reset()
+        let externalWarmth = Context.WarmthService()
+        externalWarmth.active = [7, 9]
+        externalWarmth.asleep = [9]
+        externalWarmth.gammaPictureLevels[7] = 0.37
+        expect(externalWarmth.applyWarmth(to: [7, 8, 9]), "external warmth applies successfully")
+        expect(externalWarmth.applications.count == 1
+               && externalWarmth.applications[0].0 == 7
+               && externalWarmth.applications[0].1 == 0.37,
+               "external warmth preserves existing picture dimming and skips inactive or sleeping screens")
+        externalWarmth.applications = []
+        externalWarmth.displayControlEnabled = false
+        expect(externalWarmth.applyWarmth(to: [7])
+               && externalWarmth.applications.count == 1
+               && externalWarmth.applications[0].1 == 1,
+               "external warmth works independently when hardware brightness controls are off")
+        let colorUpdates = Context.Service()
+        colorUpdates.requestWarmthUpdate()
+        colorUpdates.requestWarmthUpdate()
+        expect(colorUpdates.workQueue.jobs.count == 1,
+               "rapid color changes share one queued application")
+        colorUpdates.routes[display] = Context.Route()
+        colorUpdates.workQueue.drain()
+        Context.DispatchQueue.main.drain()
+        expect(colorUpdates.events == ["warmth:[7]"] && colorUpdates.refreshes == 0,
+               "color updates use routes discovered before execution without rescanning displays")
+        colorUpdates.running = false
+        colorUpdates.requestWarmthUpdate()
+        expect(colorUpdates.workQueue.jobs.isEmpty,
+               "disabled display and filter features do not enqueue color work")
+        for nightShift in [Optional(true), Optional(false), nil] {
+            expect(BrightnessSupport.effectiveWarmth(enabled: true, intensity: 0.7,
+                       followsNightShift: true, nightShiftEnabled: nightShift) == (nightShift == true ? 0.7 : 0),
+                   "scheduled warmth follows the effective system state, remaining neutral if unavailable")
+            expect(BrightnessSupport.effectiveWarmth(enabled: true, intensity: 0.7,
+                       followsNightShift: false, nightShiftEnabled: nightShift) == 0.7,
+                   "manual warmth is independent of Night Shift")
+            expect(BrightnessSupport.effectiveWarmth(enabled: false, intensity: 0.7,
+                       followsNightShift: true, nightShiftEnabled: nightShift) == 0,
+                   "disabling the filter always wins over Night Shift")
+        }
+        expect(BrightnessSupport.effectiveWarmth(enabled: true, intensity: .nan,
+                   followsNightShift: true, nightShiftEnabled: true) == 0,
+               "a corrupt scheduled intensity cannot tint the display unpredictably")
+        let baseline: [Float] = [0, 0.1, 0.5, 1]
+        let neutral = BrightnessSupport.warmthGains(0)
+        expect(neutral.red == 1 && neutral.green == 1 && neutral.blue == 1,
+               "zero warmth preserves every color channel exactly")
+        let amber = BrightnessSupport.warmthGains(1)
+        expect(amber.red == 1 && abs(amber.green - 0.53) < 0.0001
+                && abs(amber.blue - 0.27) < 0.0001,
+               "maximum warmth keeps red while strongly suppressing blue")
+        for level in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            let gains = BrightnessSupport.warmthGains(level)
+            expect(gains.blue > 0 && gains.blue <= gains.green && gains.green <= gains.red,
+                   "warmth keeps all channels bounded and readable")
+            for brightness in [Float(0), 0.2, 1] {
+                let filtered = BrightnessSupport.scaledGammaTable(baseline, factor: brightness * gains.blue)
+                expect(filtered.first == 0 && abs((filtered.last ?? -1) - brightness * gains.blue) < 0.0001,
+                       "warmth composes with dimming without lifting black pixels")
+            }
+        }
+        expect(BrightnessSupport.warmthGains(-1).blue == 1
+                && BrightnessSupport.warmthGains(.nan).blue == 1
+                && BrightnessSupport.warmthGains(.infinity).blue == 1
+                && BrightnessSupport.warmthGains(2).blue == amber.blue,
+               "invalid warmth preferences stay neutral or within the supported range")
+        expect(BrightnessSupport.scaledGammaTable(baseline, factor: neutral.blue) == baseline,
+               "disabling warmth restores the original curve rather than filtering a filtered curve")
         let off = dimmedDisplay()
         off.pendingLevels[display] = 0.2
         off.setSoftwareDimmingPreferred(false, for: display)
@@ -156,10 +261,20 @@ enum SoftwareDimmingRouteTests {
             9: Context.Service.GammaTable(fingerprint: "another-monitor"),
         ]
         restoration.dimmedDisplays = [display, 9]
+        restoration.adjustedGammaDisplays = [display, 9]
         restoration.restoreAllGamma()
         expect(restoration.events == ["restore:7"]
                 && restoration.gammaBaselines.isEmpty && restoration.dimmedDisplays.isEmpty,
                "stopping restores only curves this app dimmed on the same monitor")
+
+        let tinted = Context.Service()
+        tinted.gammaBaselines = [display: Context.Service.GammaTable(fingerprint: "display-7")]
+        tinted.adjustedGammaDisplays = [display]
+        tinted.gammaPictureLevels[display] = 1
+        tinted.restoreAllGamma()
+        expect(tinted.events == ["restore:7"] && tinted.adjustedGammaDisplays.isEmpty
+                && tinted.gammaPictureLevels.isEmpty && tinted.dimmedDisplays.isEmpty,
+               "stopping restores a warmth-only display even when brightness was never dimmed")
 
         Context.reset()
         let combined = Context.Service()

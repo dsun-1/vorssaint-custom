@@ -82,6 +82,7 @@ struct MenuPanelView: View {
     @AppStorage(DefaultsKey.panelShowKeepAwake) private var showKeepAwake = true
     @AppStorage(DefaultsKey.panelShowBrightness) private var showBrightness = true
     @AppStorage(DefaultsKey.brightnessControlEnabled) private var brightnessEnabled = false
+    @AppStorage(DefaultsKey.brightnessWarmthEnabled) private var warmthEnabled = false
     @AppStorage(DefaultsKey.panelShowUtilities) private var showUtilities = true
     @AppStorage(DefaultsKey.panelShowControls) private var showControls = true
     @AppStorage(DefaultsKey.panelShowToggles) private var showToggles = true
@@ -133,8 +134,8 @@ struct MenuPanelView: View {
         .onChange(of: monitorNeeds) { _, _ in
             syncMonitorSampling()
         }
-        .onChange(of: updates.state) { _, state in
-            if !state.showsMenuPanelBanner {
+        .onChange(of: showsUpdateBanner) { _, showsBanner in
+            if !showsBanner {
                 updateBannerHeight = 0
             }
         }
@@ -207,8 +208,10 @@ struct MenuPanelView: View {
 
     private var navigablePanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            UpdateBanner()
-                .reportHeight($updateBannerHeight)
+            if showsUpdateBanner {
+                UpdateBanner()
+                    .reportHeight($updateBannerHeight)
+            }
             header
             sectionNavigation
 
@@ -229,8 +232,10 @@ struct MenuPanelView: View {
 
     private var metricPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            UpdateBanner()
-                .reportHeight($updateBannerHeight)
+            if showsUpdateBanner {
+                UpdateBanner()
+                    .reportHeight($updateBannerHeight)
+            }
             header
 
             if let selectedMetric {
@@ -284,8 +289,15 @@ struct MenuPanelView: View {
         min(maxHeight, max(220, metricScrollHeight + navigableChromeHeight))
     }
 
+    private var showsUpdateBanner: Bool {
+        if case .available = updates.state {
+            return updates.showsAvailableUpdateNotice
+        }
+        return updates.state.showsMenuPanelBanner
+    }
+
     private var navigableChromeHeight: CGFloat {
-        let bannerHeight = updates.state.showsMenuPanelBanner
+        let bannerHeight = showsUpdateBanner
             ? (max(updateBannerHeight, 48) + 12)
             : 0
         return 180 + bannerHeight
@@ -364,7 +376,7 @@ struct MenuPanelView: View {
     /// The rule lives in PanelLayout; reading the @AppStorage values here is
     /// what keeps the tabs refreshing when Settings flips one of them.
     private func isSectionVisible(_ id: PanelSectionID) -> Bool {
-        _ = (showKeepAwake, showBrightness, brightnessEnabled, showMixer, showSystem, showNetwork,
+        _ = (showKeepAwake, showBrightness, brightnessEnabled, warmthEnabled, showMixer, showSystem, showNetwork,
              showDisk, showPower, showFanControl, showUtilities, showControls, showToggles, showWallpaper)
         return PanelLayout.isVisibleInPanel(id)
     }
@@ -2627,7 +2639,7 @@ private extension UpdateService.State {
 // MARK: - Update banner
 
 /// Discreet "update available" row shown above everything when a newer release
-/// is found. Tapping it installs the update (which quits and relaunches).
+/// is found. The update button opens the release preview.
 struct UpdateBanner: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var updates = UpdateService.shared
@@ -2638,40 +2650,55 @@ struct UpdateBanner: View {
             let isBeta = UpdateServiceSupport.SemanticVersion(raw: version)?.isPrerelease ?? false
             let tintColor: Color = isBeta ? .orange : .accentColor
 
-            Button {
-                appDelegate()?.showUpdatePreview()
-            } label: {
-                HStack(spacing: 9) {
-                    Image(systemName: "arrow.down.circle.fill")
-                        .font(.system(size: 16))
-                        .foregroundStyle(.white)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(l10n.s.updateBannerTitle)
-                            .font(.system(size: 12, weight: .semibold))
+            HStack(spacing: 8) {
+                Button {
+                    appDelegate()?.showUpdatePreview()
+                } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: "arrow.down.circle.fill")
+                            .font(.system(size: 16))
                             .foregroundStyle(.white)
-                        // The title above already says an update is waiting,
-                        // so this line carries the version instead of saying
-                        // the same words a second time.
-                        Text("\(l10n.s.versionPrefix) \(version)")
-                            .font(.system(size: 10.5))
-                            .foregroundStyle(.white.opacity(0.85))
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(l10n.s.updateBannerTitle)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(.white)
+                            // The title above already says an update is waiting,
+                            // so this line carries the version instead of saying
+                            // the same words a second time.
+                            Text("\(l10n.s.versionPrefix) \(version)")
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(.white.opacity(0.85))
+                        }
+                        Spacer()
+                        Text(l10n.s.updateBannerAction)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(tintColor)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(.white))
                     }
-                    Spacer()
-                    Text(l10n.s.updateBannerAction)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(tintColor)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(.white))
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(tintColor)
-                )
+                .buttonStyle(.plain)
+
+                Button {
+                    updates.dismissAvailableUpdateNotice()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss update notice")
+                .help("Dismiss update notice")
             }
-            .buttonStyle(.plain)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(tintColor)
+            )
         case let .downloading(progress):
             progressRow(l10n.s.updateDownloading, fraction: progress)
         case .installing:

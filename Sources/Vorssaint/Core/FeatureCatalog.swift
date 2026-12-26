@@ -289,7 +289,7 @@ extension AppFeature {
         case .audioPriority: return [DefaultsKey.audioPriorityOutputEnabled,
                                      DefaultsKey.audioPriorityInputEnabled]
         case .musicBlock: return [DefaultsKey.musicBlockEnabled]
-        case .brightness: return [DefaultsKey.brightnessControlEnabled]
+        case .brightness: return [DefaultsKey.brightnessControlEnabled, DefaultsKey.brightnessWarmthEnabled]
         case .extraBrightness: return [DefaultsKey.extraBrightnessEnabled]
         case .bluetoothSleep: return [DefaultsKey.bluetoothSleepEnabled]
         case .windowLayout, .diskImageInstaller, .mixer, .micMute, .keepAwake,
@@ -556,10 +556,13 @@ extension AppFeature {
             case (.mixer, .accessibility):
                 return boolFor(DefaultsKey.preciseVolumeRollerEnabled)
             case (.brightness, .accessibility):
-                return boolFor(DefaultsKey.brightnessKeysEnabled)
+                if boolFor(DefaultsKey.brightnessRightCommandShortcuts),
+                   boolFor(DefaultsKey.brightnessControlEnabled) || boolFor(DefaultsKey.brightnessWarmthEnabled) { return true }
+                return boolFor(DefaultsKey.brightnessControlEnabled)
+                    && (boolFor(DefaultsKey.brightnessKeysEnabled)
                     || boolFor(DefaultsKey.brightnessOSDEnabled)
                     || (boolFor(DefaultsKey.displayVolumeEnabled) && boolFor(DefaultsKey.displayVolumeKeysEnabled))
-                    || BrightnessSupport.KeyStep.sanitized(stringFor(DefaultsKey.brightnessKeyStep)) != .standard
+                    || BrightnessSupport.KeyStep.sanitized(stringFor(DefaultsKey.brightnessKeyStep)) != .standard)
             case (.monitorCPU, .notifications):
                 return boolFor(DefaultsKey.monitorAlertCPU) || boolFor(DefaultsKey.monitorAlertCPUTemperature)
             case (.monitorMemory, .notifications):

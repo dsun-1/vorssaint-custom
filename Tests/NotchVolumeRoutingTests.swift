@@ -124,6 +124,23 @@ enum NotchVolumeRoutingTests {
         }
 
         var service = reset()
+        UserDefaults.precise = true
+        let halfStep = CGEvent()
+        _ = press(.volumeUp, service: service, event: halfStep)
+        drain()
+        suite.expect(AppVolumeMixer.shared.systemOutputVolume == 0.53125,
+                     "finer volume setting moves by half of a normal step")
+
+        service = reset()
+        UserDefaults.precise = true
+        let modifiedStep = CGEvent()
+        modifiedStep.flags = [.maskAlternate, .maskShift]
+        _ = press(.volumeUp, service: service, event: modifiedStep)
+        drain()
+        suite.expect(AppVolumeMixer.shared.systemOutputVolume == 0.515625,
+                     "Option-Shift keeps the original quarter-step adjustment")
+
+        service = reset()
         let tap = [0x0a00, 0x0b00]
         let fullPress = [0x0a00, 0x0a01, 0x0b00]
         let fineFlags: CGEventFlags = [.maskAlternate, .maskShift]
@@ -632,12 +649,12 @@ enum NotchVolumeRoutingTests {
         let preciseFallback = CGEvent()
         _ = press(.volumeUp, service: service, event: preciseFallback)
         drain()
-        suite.expect(Hardware.writes.isEmpty && preciseFallback.posts == 1
+        suite.expect(Hardware.writes.isEmpty && preciseFallback.posts == 2
                      && preciseFallback.flags.contains([.maskAlternate, .maskShift])
-                     && Service.forwardedReleaseFlags == [preciseFallback.flags]
-                     && Service.forwardedReleases == [PreciseVolumeMediaKey.volumeUp.rawValue]
+                     && Service.forwardedReleaseFlags == [preciseFallback.flags, preciseFallback.flags]
+                     && Service.forwardedReleases == [PreciseVolumeMediaKey.volumeUp.rawValue, PreciseVolumeMediaKey.volumeUp.rawValue]
                      && NotchService.shared.shownLevels.isEmpty,
-                     "a USB control lost after the snapshot forwards the precise step with one press and release")
+                     "unsupported USB native fallback applies a half step with two fine presses")
 
         service = reset()
         UserDefaults.precise = true

@@ -102,6 +102,13 @@ enum DisplaySpeakerVolumeTests {
         let audioOutputQueue = Queue()
         var running = true
         var brightnessControlsEnabled = true
+        var displayControlEnabled: Bool { brightnessControlsEnabled }
+        var controlsWereEnabled = true
+        var pendingLevels: [UInt32: Double] = [:]
+        func syncNightShift() {}
+        func syncWarmthSchedule() {}
+        func requestWarmthUpdate() {}
+        func restoreManagedDisplays() {}
         var rebuildGeneration = 0
         var rebuildingTopology: BrightnessSupport.DisplayTopology?
         var rebuildDebounce: DispatchWorkItem?

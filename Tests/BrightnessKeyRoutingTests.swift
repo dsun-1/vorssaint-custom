@@ -77,6 +77,7 @@ enum BrightnessKeyRoutingTests {
         struct Display { let id: UInt32; let isBuiltIn: Bool; let brightness: Double }
         static let log = Logger(subsystem: "vorssaint.tests", category: "brightness-keys")
         static var forwardedSteps = 0
+        var displayControlEnabled = true
         var running = true
         var keyTap: Int?
         var functionKeyTap: Int?
@@ -122,6 +123,33 @@ enum BrightnessKeyRoutingTests {
     }
 
     static func run(_ suite: TestSuite) {
+        let rightCommand = CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x10)
+        let leftCommand = CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x08)
+        let mappings: [(Int, BrightnessSupport.DisplayShortcutAction)] = [
+            (31, .brighter), (37, .dimmer), (35, .cooler), (41, .warmer)
+        ]
+        for (code, action) in mappings {
+            suite.expect(BrightnessSupport.rightCommandDisplayAction(keyCode: code, flags: rightCommand) == action,
+                         "right Command routes the requested display adjustment")
+            suite.expect(BrightnessSupport.rightCommandDisplayAction(keyCode: code, flags: leftCommand) == nil,
+                         "left Command leaves ordinary app shortcuts untouched")
+            suite.expect(BrightnessSupport.rightCommandDisplayAction(keyCode: code, flags: []) == nil,
+                         "typing letters without Command never changes the display")
+            for modifier: CGEventFlags in [.maskShift, .maskAlternate, .maskControl] {
+                suite.expect(BrightnessSupport.rightCommandDisplayAction(keyCode: code, flags: rightCommand.union(modifier)) == nil,
+                             "additional modifiers leave other shortcuts untouched")
+            }
+        }
+        suite.expect(BrightnessSupport.rightCommandDisplayAction(keyCode: 0, flags: rightCommand) == nil,
+                     "unrelated right Command shortcuts pass through")
+        suite.expect(abs(BrightnessSupport.steppedWarmth(0.29, delta: 0.05) - 0.34) < 0.000001,
+                     "orange strength increases by five percentage points")
+        suite.expect(abs(BrightnessSupport.steppedWarmth(0.29, delta: -0.05) - 0.24) < 0.000001,
+                     "orange strength decreases independently of brightness")
+        suite.expect(BrightnessSupport.steppedWarmth(0.99, delta: 0.05) == 1
+                     && BrightnessSupport.steppedWarmth(0.01, delta: -0.05) == 0,
+                     "held warmth shortcuts stop at the supported limits")
+
         for mediaKey in [true, false] {
             func service() -> Service {
                 NSScreen.current = 1
@@ -140,6 +168,14 @@ enum BrightnessKeyRoutingTests {
             }
             let kind = mediaKey ? "media" : "plain"
             let native = service()
+            if mediaKey {
+                let warmthOnly = service()
+                warmthOnly.displayControlEnabled = false
+                NSScreen.current = 2
+                suite.expect(!press(warmthOnly) && warmthOnly.steps == 0,
+                             "warmth-only mode leaves brightness keys to macOS even with an external display")
+                NSScreen.current = 1
+            }
             suite.expect(!press(native), "\(kind): built-in brightness starts with macOS")
             NSScreen.current = 2
             suite.expect(!press(native, repeated: true) && !press(native, down: false)

@@ -98,6 +98,13 @@ enum BrightnessReconnectTests {
         var ddcRetryAttempts: [String: Int] = [:]
         var serviceDiscoveryRetries = BrightnessSupport.ServiceDiscoveryRetries()
         var dimmedDisplays = Set<UInt32>()
+        var adjustedGammaDisplays = Set<UInt32>()
+        var appliedGammaScales: [UInt32: SIMD3<Float>] = [:]
+        var gammaPictureLevels: [UInt32: Double] = [:]
+        var displayAppearance = BrightnessSupport.WarmthAppearance.neutral
+        var displayControlEnabled = true
+        var warmthFailed = false
+        func applyWarmth(to ids: [UInt32]) -> Bool { true }
         var gammaBaselines: [UInt32: GammaTable] = [:]
         static let rememberedGammaBaselines = 16
         var probes: [UInt32: DDCProbe] = [:]

@@ -7,6 +7,15 @@ import Foundation
 /// FeatureStrings structs: memberwise init in declaration order, one static
 /// per language, all in this file.
 struct BrightnessFeatureStrings {
+    let rightCommandShortcuts: String
+    let rightCommandCaption: String
+    let warmthFollowNightShift: String
+    let warmthWaiting: String
+    let warmthNightShiftUnavailable: String
+    let warmth: String
+    let warmthCaption: String
+    let warmthIntensity: String
+    let warmthFailed: String
     let pageTitle: String
     let hubDescription: String
     let enable: String
@@ -90,6 +99,15 @@ extension FeatureStrings {
 
 extension BrightnessFeatureStrings {
     static let enUS = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Right Command display shortcuts",
+        rightCommandCaption: "Right ⌘ + O/L: brighter/dimmer under the pointer. Right ⌘ + P/;: less/more orange on all displays. Steps of 5%. Night Shift scheduling stays enabled.",
+        warmthFollowNightShift: "Follow Night Shift (30-minute fade)",
+        warmthWaiting: "Waiting for Night Shift.",
+        warmthNightShiftUnavailable: "Night Shift status is unavailable. Turn off following to use the filter manually.",
+        warmth: "Blue Light Filter",
+        warmthCaption: "Reduce blue light on built-in and external displays, from a subtle tint to deep amber. Hardware brightness stays independent.",
+        warmthIntensity: "Filter strength",
+        warmthFailed: "Could not apply the color filter to this display.",
         pageTitle: "Displays",
         hubDescription: "Brightness and power controls for every display",
         enable: "Control displays",
@@ -143,6 +161,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let nl = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Right Command display shortcuts",
+        rightCommandCaption: "Right ⌘ + O/L: brighter/dimmer under the pointer. Right ⌘ + P/;: less/more orange on all displays. Steps of 5%. Night Shift scheduling stays enabled.",
+        warmthFollowNightShift: "Follow Night Shift (30-minute fade)",
+        warmthWaiting: "Waiting for Night Shift.",
+        warmthNightShiftUnavailable: "Night Shift status is unavailable. Turn off following to use the filter manually.",
+        warmth: "Blue Light Filter",
+        warmthCaption: "Reduce blue light on built-in and external displays, from a subtle tint to deep amber. Hardware brightness stays independent.",
+        warmthIntensity: "Filter strength",
+        warmthFailed: "Could not apply the color filter to this display.",
         pageTitle: "Beeldschermen",
         hubDescription: "Helderheid en aan/uit-bediening voor elk beeldscherm",
         enable: "Bedien beeldschermen",
@@ -196,6 +223,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let ptBR = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Atalhos de tela com Command direito",
+        rightCommandCaption: "⌘ direito + O/L: mais/menos brilho sob o ponteiro. ⌘ direito + P/;: menos/mais laranja em todas as telas. Passos de 5%. Mantém a programação do Night Shift.",
+        warmthFollowNightShift: "Seguir o Night Shift (transição de 30 min)",
+        warmthWaiting: "Aguardando o Night Shift.",
+        warmthNightShiftUnavailable: "O estado do Night Shift está indisponível. Desative o acompanhamento para usar o filtro manualmente.",
+        warmth: "Filtro de luz azul",
+        warmthCaption: "Reduza a luz azul da tela integrada, de um tom suave a âmbar intenso. Funciona com o escurecimento extra.",
+        warmthIntensity: "Intensidade do filtro",
+        warmthFailed: "Não foi possível aplicar o filtro de cor nesta tela.",
         pageTitle: "Telas",
         hubDescription: "Brilho e controles para ligar ou desligar cada tela",
         enable: "Controlar telas",
@@ -249,6 +285,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let tr = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Sağ Command ekran kısayolları",
+        rightCommandCaption: "Sağ ⌘ + O/L: işaretçi altındaki ekranı aydınlat/karart. Sağ ⌘ + P/;: tüm ekranlarda daha az/fazla turuncu. %5 adımlar. Night Shift zamanlaması korunur.",
+        warmthFollowNightShift: "Night Shift’i takip et (30 dk geçiş)",
+        warmthWaiting: "Night Shift bekleniyor.",
+        warmthNightShiftUnavailable: "Night Shift durumu kullanılamıyor. Filtreyi elle kullanmak için takibi kapatın.",
+        warmth: "Mavi ışık filtresi",
+        warmthCaption: "Dahili ekranın mavi ışığını hafif bir tondan koyu kehribara kadar azaltın. Ek karartmayla birlikte çalışır.",
+        warmthIntensity: "Filtre yoğunluğu",
+        warmthFailed: "Renk filtresi bu ekrana uygulanamadı.",
         pageTitle: "Ekranlar",
         hubDescription: "Tüm ekranlar için parlaklık ve güç denetimleri",
         enable: "Ekranları denetle",
@@ -302,6 +347,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let ru = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Управление экраном правой Command",
+        rightCommandCaption: "Правая ⌘ + O/L: ярче/темнее экран под указателем. Правая ⌘ + P/;: меньше/больше оранжевого на всех экранах. Шаг 5%. Расписание Night Shift сохраняется.",
+        warmthFollowNightShift: "Следовать Night Shift (переход 30 мин)",
+        warmthWaiting: "Ожидание Night Shift.",
+        warmthNightShiftUnavailable: "Состояние Night Shift недоступно. Отключите следование для ручного управления фильтром.",
+        warmth: "Фильтр синего света",
+        warmthCaption: "Уменьшает синий свет встроенного экрана: от лёгкого оттенка до насыщенного янтарного. Работает с дополнительным затемнением.",
+        warmthIntensity: "Интенсивность фильтра",
+        warmthFailed: "Не удалось применить цветовой фильтр к этому экрану.",
         pageTitle: "Экраны",
         hubDescription: "Яркость и включение всех экранов",
         enable: "Управлять экранами",
@@ -355,6 +409,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let es = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Atajos de pantalla con Command derecho",
+        rightCommandCaption: "⌘ derecho + O/L: más/menos brillo bajo el puntero. ⌘ derecho + P/;: menos/más naranja en todas las pantallas. Pasos del 5 %. Se conserva el horario de Night Shift.",
+        warmthFollowNightShift: "Seguir Night Shift (transición de 30 min)",
+        warmthWaiting: "Esperando a Night Shift.",
+        warmthNightShiftUnavailable: "El estado de Night Shift no está disponible. Desactiva el seguimiento para usar el filtro manualmente.",
+        warmth: "Filtro de luz azul",
+        warmthCaption: "Reduce la luz azul de la pantalla integrada, de un tinte suave a ámbar intenso. Compatible con la atenuación extra.",
+        warmthIntensity: "Intensidad del filtro",
+        warmthFailed: "No se pudo aplicar el filtro de color a esta pantalla.",
         pageTitle: "Pantallas",
         hubDescription: "Brillo y encendido para todas las pantallas",
         enable: "Controlar las pantallas",
@@ -408,6 +471,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let ca = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Right Command display shortcuts",
+        rightCommandCaption: "Right ⌘ + O/L: brighter/dimmer under the pointer. Right ⌘ + P/;: less/more orange on all displays. Steps of 5%. Night Shift scheduling stays enabled.",
+        warmthFollowNightShift: "Follow Night Shift (30-minute fade)",
+        warmthWaiting: "Waiting for Night Shift.",
+        warmthNightShiftUnavailable: "Night Shift status is unavailable. Turn off following to use the filter manually.",
+        warmth: "Blue Light Filter",
+        warmthCaption: "Reduce blue light on built-in and external displays, from a subtle tint to deep amber. Hardware brightness stays independent.",
+        warmthIntensity: "Filter strength",
+        warmthFailed: "Could not apply the color filter to this display.",
         pageTitle: "Pantalles",
         hubDescription: "Controls de brillantor i d’encesa per a cada pantalla",
         enable: "Controla les pantalles",
@@ -461,6 +533,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let sk = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Skratky displeja s pravým Command",
+        rightCommandCaption: "Pravý ⌘ + O/L: jasnejší/tmavší displej pod kurzorom. Pravý ⌘ + P/;: menej/viac oranžovej na všetkých displejoch. Kroky 5 %. Rozvrh Night Shift zostáva zachovaný.",
+        warmthFollowNightShift: "Sledovať Night Shift (prechod 30 min)",
+        warmthWaiting: "Čaká sa na Night Shift.",
+        warmthNightShiftUnavailable: "Stav Night Shift nie je dostupný. Pre ručné ovládanie vypnite sledovanie.",
+        warmth: "Filter modrého svetla",
+        warmthCaption: "Zníži modré svetlo vstavaného displeja od jemného nádychu po sýtu jantárovú. Funguje s dodatočným stlmením.",
+        warmthIntensity: "Intenzita filtra",
+        warmthFailed: "Na tento displej sa nepodarilo použiť farebný filter.",
         pageTitle: "Displeje",
         hubDescription: "Jas a zapínanie pre všetky displeje",
         enable: "Ovládať displeje",
@@ -514,6 +595,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let cs = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Right Command display shortcuts",
+        rightCommandCaption: "Right ⌘ + O/L: brighter/dimmer under the pointer. Right ⌘ + P/;: less/more orange on all displays. Steps of 5%. Night Shift scheduling stays enabled.",
+        warmthFollowNightShift: "Follow Night Shift (30-minute fade)",
+        warmthWaiting: "Waiting for Night Shift.",
+        warmthNightShiftUnavailable: "Night Shift status is unavailable. Turn off following to use the filter manually.",
+        warmth: "Blue Light Filter",
+        warmthCaption: "Reduce blue light on built-in and external displays, from a subtle tint to deep amber. Hardware brightness stays independent.",
+        warmthIntensity: "Filter strength",
+        warmthFailed: "Could not apply the color filter to this display.",
         pageTitle: "Displeje",
         hubDescription: "Jas a zapínání všech displejů",
         enable: "Ovládat displeje",
@@ -567,6 +657,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let de = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Display-Kurzbefehle mit rechter Command-Taste",
+        rightCommandCaption: "Rechts ⌘ + O/L: Bildschirm unter dem Zeiger heller/dunkler. Rechts ⌘ + P/;: alle Bildschirme weniger/stärker orange. Schritte von 5 %. Night-Shift-Zeitplan bleibt erhalten.",
+        warmthFollowNightShift: "Night Shift folgen (30 Min. Übergang)",
+        warmthWaiting: "Warten auf Night Shift.",
+        warmthNightShiftUnavailable: "Der Night-Shift-Status ist nicht verfügbar. Deaktiviere die Kopplung für die manuelle Nutzung.",
+        warmth: "Blaulichtfilter",
+        warmthCaption: "Reduziert blaues Licht des integrierten Displays, von leichter Tönung bis zu kräftigem Bernstein. Funktioniert mit zusätzlicher Abdunklung.",
+        warmthIntensity: "Filterstärke",
+        warmthFailed: "Der Farbfilter konnte nicht auf dieses Display angewendet werden.",
         pageTitle: "Displays",
         hubDescription: "Helligkeit und Ein oder Aus für alle Displays",
         enable: "Displays steuern",
@@ -620,6 +719,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let fr = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Raccourcis écran avec Commande droite",
+        rightCommandCaption: "⌘ droite + O/L : éclaircir/assombrir l’écran sous le pointeur. ⌘ droite + P/; : moins/plus orange sur tous les écrans. Pas de 5 %. La programmation Night Shift est conservée.",
+        warmthFollowNightShift: "Suivre Night Shift (transition de 30 min)",
+        warmthWaiting: "En attente de Night Shift.",
+        warmthNightShiftUnavailable: "État de Night Shift indisponible. Désactivez le suivi pour utiliser le filtre manuellement.",
+        warmth: "Filtre de lumière bleue",
+        warmthCaption: "Réduisez le bleu de l’écran intégré, d’une teinte légère à un ambre intense. Compatible avec la réduction supplémentaire de luminosité.",
+        warmthIntensity: "Intensité du filtre",
+        warmthFailed: "Impossible d’appliquer le filtre de couleur à cet écran.",
         pageTitle: "Écrans",
         hubDescription: "Luminosité et alimentation de tous les écrans",
         enable: "Contrôler les écrans",
@@ -673,6 +781,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let it = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Scorciatoie schermo con Command destro",
+        rightCommandCaption: "⌘ destro + O/L: più/meno luminosità sotto il puntatore. ⌘ destro + P/;: meno/più arancione su tutti gli schermi. Passi del 5%. La programmazione Night Shift viene mantenuta.",
+        warmthFollowNightShift: "Segui Night Shift (transizione di 30 min)",
+        warmthWaiting: "In attesa di Night Shift.",
+        warmthNightShiftUnavailable: "Stato di Night Shift non disponibile. Disattiva il collegamento per usare il filtro manualmente.",
+        warmth: "Filtro luce blu",
+        warmthCaption: "Riduce la luce blu dello schermo integrato, da una tinta leggera ad ambra intensa. Funziona con la riduzione extra della luminosità.",
+        warmthIntensity: "Intensità del filtro",
+        warmthFailed: "Impossibile applicare il filtro colore a questo schermo.",
         pageTitle: "Schermi",
         hubDescription: "Luminosità e accensione per tutti gli schermi",
         enable: "Controlla gli schermi",
@@ -726,6 +843,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let ja = BrightnessFeatureStrings(
+        rightCommandShortcuts: "右Commandのディスプレイショートカット",
+        rightCommandCaption: "右⌘ + O/L：ポインタ下の画面を明るく／暗く。右⌘ + P/;：全画面のオレンジ色を弱く／強く。5%刻み。Night Shiftのスケジュールは維持されます。",
+        warmthFollowNightShift: "Night Shift に連動（30分で移行）",
+        warmthWaiting: "Night Shift を待機中。",
+        warmthNightShiftUnavailable: "Night Shift の状態を取得できません。連動をオフにすると手動で使用できます。",
+        warmth: "ブルーライトフィルタ",
+        warmthCaption: "内蔵ディスプレイの青色光を、淡い色合いから濃い琥珀色まで低減します。追加の減光と併用できます。",
+        warmthIntensity: "フィルタの強さ",
+        warmthFailed: "このディスプレイにカラーフィルタを適用できませんでした。",
         pageTitle: "ディスプレイ",
         hubDescription: "すべてのディスプレイの明るさと電源を操作",
         enable: "ディスプレイを操作",
@@ -779,6 +905,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let ko = BrightnessFeatureStrings(
+        rightCommandShortcuts: "오른쪽 Command 화면 단축키",
+        rightCommandCaption: "오른쪽 ⌘ + O/L: 포인터 아래 화면을 밝게/어둡게. 오른쪽 ⌘ + P/;: 모든 화면의 주황색을 약하게/강하게. 5% 단위. Night Shift 일정은 유지됩니다.",
+        warmthFollowNightShift: "Night Shift 따르기 (30분 전환)",
+        warmthWaiting: "Night Shift 대기 중.",
+        warmthNightShiftUnavailable: "Night Shift 상태를 사용할 수 없습니다. 수동으로 사용하려면 연동을 끄세요.",
+        warmth: "청색광 필터",
+        warmthCaption: "내장 디스플레이의 청색광을 옅은 색조부터 짙은 호박색까지 줄입니다. 추가 밝기 감소와 함께 사용할 수 있습니다.",
+        warmthIntensity: "필터 강도",
+        warmthFailed: "이 디스플레이에 색상 필터를 적용할 수 없습니다.",
         pageTitle: "디스플레이",
         hubDescription: "모든 디스플레이의 밝기와 전원 제어",
         enable: "디스플레이 제어",
@@ -832,6 +967,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let zhHans = BrightnessFeatureStrings(
+        rightCommandShortcuts: "右 Command 显示器快捷键",
+        rightCommandCaption: "右 ⌘ + O/L：调亮/调暗指针下的屏幕。右 ⌘ + P/;：减弱/增强所有屏幕的橙色。每次 5%。保留 Night Shift 定时设置。",
+        warmthFollowNightShift: "跟随 Night Shift（30分钟渐变）",
+        warmthWaiting: "等待 Night Shift。",
+        warmthNightShiftUnavailable: "无法获取 Night Shift 状态。关闭跟随即可手动使用滤镜。",
+        warmth: "蓝光过滤",
+        warmthCaption: "减少内置显示屏的蓝光，可从轻微色调调至深琥珀色。可与额外调暗同时使用。",
+        warmthIntensity: "过滤强度",
+        warmthFailed: "无法将颜色滤镜应用到此显示屏。",
         pageTitle: "显示器",
         hubDescription: "控制所有显示器的亮度和开关",
         enable: "控制显示器",
@@ -885,6 +1029,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let zhTW = BrightnessFeatureStrings(
+        rightCommandShortcuts: "右 Command 顯示器快速鍵",
+        rightCommandCaption: "右 ⌘ + O/L：調亮/調暗游標下的螢幕。右 ⌘ + P/;：減弱/增強所有螢幕的橘色。每次 5%。保留 Night Shift 排程。",
+        warmthFollowNightShift: "跟隨 Night Shift（30分鐘漸變）",
+        warmthWaiting: "等待 Night Shift。",
+        warmthNightShiftUnavailable: "無法取得 Night Shift 狀態。關閉跟隨即可手動使用濾鏡。",
+        warmth: "藍光過濾",
+        warmthCaption: "減少內建顯示器的藍光，可從輕微色調調至深琥珀色。可與額外調暗同時使用。",
+        warmthIntensity: "過濾強度",
+        warmthFailed: "無法將顏色濾鏡套用到此顯示器。",
         pageTitle: "顯示器",
         hubDescription: "控制所有顯示器的亮度和開關",
         enable: "控制顯示器",
@@ -938,6 +1091,15 @@ extension BrightnessFeatureStrings {
     )
 
     static let zhHK = BrightnessFeatureStrings(
+        rightCommandShortcuts: "右 Command 顯示器快捷鍵",
+        rightCommandCaption: "右 ⌘ + O/L：調亮/調暗游標下的螢幕。右 ⌘ + P/;：減弱/增強所有螢幕的橙色。每次 5%。保留 Night Shift 排程。",
+        warmthFollowNightShift: "跟隨 Night Shift（30分鐘漸變）",
+        warmthWaiting: "等待 Night Shift。",
+        warmthNightShiftUnavailable: "無法取得 Night Shift 狀態。關閉跟隨即可手動使用濾鏡。",
+        warmth: "藍光過濾",
+        warmthCaption: "減少內置顯示器的藍光，可從輕微色調調至深琥珀色。可與額外調暗同時使用。",
+        warmthIntensity: "過濾強度",
+        warmthFailed: "無法將顏色濾鏡套用到此顯示器。",
         pageTitle: "顯示器",
         hubDescription: "控制所有顯示器的亮度和開關",
         enable: "控制顯示器",
@@ -990,6 +1152,15 @@ extension BrightnessFeatureStrings {
         speakersMaximumCaption: "調高音量時會停在這裡。"
     )
     static let uk = BrightnessFeatureStrings(
+        rightCommandShortcuts: "Керування екраном правою Command",
+        rightCommandCaption: "Права ⌘ + O/L: яскравіший/темніший екран під вказівником. Права ⌘ + P/;: менше/більше помаранчевого на всіх екранах. Крок 5%. Розклад Night Shift зберігається.",
+        warmthFollowNightShift: "Слідувати за Night Shift (перехід 30 хв)",
+        warmthWaiting: "Очікування Night Shift.",
+        warmthNightShiftUnavailable: "Стан Night Shift недоступний. Вимкніть слідування для ручного керування фільтром.",
+        warmth: "Фільтр синього світла",
+        warmthCaption: "Зменшує синє світло вбудованого екрана: від легкого відтінку до насиченого бурштинового. Працює з додатковим затемненням.",
+        warmthIntensity: "Інтенсивність фільтра",
+        warmthFailed: "Не вдалося застосувати колірний фільтр до цього екрана.",
         pageTitle: "Дисплеї",
         hubDescription: "Керування яскравістю та живленням для кожного дисплея",
         enable: "Керування дисплеями",

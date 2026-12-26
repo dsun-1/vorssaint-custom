@@ -368,7 +368,9 @@ enum SettingsDirectory {
                                                         .allowDisplaySleep,
                                                       s.keepAwakeOptions, s.keepAwakeAutoStart,
                                                       s.keepAwakeRightClickToggle, s.keepAwakeMouseJiggle]),
-                                        (.brightness, [brightness.pageTitle, brightness.enable]),
+                                        (.brightness, [brightness.pageTitle, brightness.enable,
+                                                       brightness.warmth, brightness.warmthFollowNightShift,
+                                                       brightness.warmthIntensity, brightness.rightCommandShortcuts]),
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
                                        ], terms: [

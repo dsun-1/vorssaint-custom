@@ -9,6 +9,151 @@ import Foundation
 /// reply parsing, value scaling and the display-to-service match score. No
 /// IOKit here so the unit tests cover every byte.
 enum BrightnessSupport {
+    enum WarmthMode: String {
+        case nightShift, custom, manual
+
+        static func resolve(_ saved: String?, followsNightShift: Bool) -> Self {
+            saved.flatMap(Self.init(rawValue:)) ?? (followsNightShift ? .nightShift : .manual)
+        }
+    }
+
+    struct WarmthAppearance: Equatable {
+        static let neutral = Self(temperature: 6500, brightness: 1)
+        static let temperatureRange = 2700...6500
+
+        let temperature: Int
+        let brightness: Double
+
+        var warmth: Double {
+            Double(Self.temperatureRange.upperBound - temperature) /
+                Double(Self.temperatureRange.upperBound - Self.temperatureRange.lowerBound)
+        }
+
+        static func nightTemperature(strength: Double) -> Int {
+            let normal = strength.isFinite ? min(max(strength, 0), 1) : 0
+            return temperatureRange.upperBound - Int((normal * 3800).rounded())
+        }
+
+        func blended(toward other: Self, amount: Double) -> Self {
+            Self(temperature: Int((Double(temperature) + Double(other.temperature - temperature) * amount).rounded()),
+                 brightness: brightness + (other.brightness - brightness) * amount)
+        }
+
+        func applyingGlobalAdjustments(_ defaults: UserDefaults) -> Self {
+            let temperatureOverride = defaults.integer(forKey: DefaultsKey.brightnessWarmthGlobalTemperature)
+            let brightnessOverride = defaults.double(forKey: DefaultsKey.brightnessWarmthGlobalBrightness)
+            return Self(
+                temperature: Self.temperatureRange.contains(temperatureOverride) ? temperatureOverride : temperature,
+                brightness: (0.2...1).contains(brightnessOverride) ? brightnessOverride : brightness)
+        }
+
+        static func profile(_ defaults: UserDefaults) -> (day: Self, night: Self) {
+            let dayTemperature = defaults.integer(forKey: DefaultsKey.brightnessWarmthDayTemperature)
+            let strength = defaults.double(forKey: DefaultsKey.brightnessWarmthLevel)
+            return (
+                Self(temperature: min(max(dayTemperature, temperatureRange.lowerBound), temperatureRange.upperBound),
+                     brightness: min(max(defaults.double(forKey: DefaultsKey.brightnessWarmthDayBrightness), 0.2), 1)),
+                Self(temperature: nightTemperature(strength: strength),
+                     brightness: min(max(defaults.double(forKey: DefaultsKey.brightnessWarmthNightBrightness), 0.2), 1))
+            )
+        }
+    }
+
+    struct WarmthSchedule {
+        static let defaultTransitionMinutes = 30
+        static let transitionRange = 0...180
+        private static let day = 24 * 60
+
+        let start: Int
+        let end: Int
+        private let constant: Double?
+        private let transitionMinutes: Double
+
+        init(start: Int, end: Int, transitionMinutes: Int = defaultTransitionMinutes, constant: Double? = nil) {
+            self.start = start
+            self.end = end
+            self.constant = constant
+            self.transitionMinutes = Double(min(max(transitionMinutes, Self.transitionRange.lowerBound),
+                                                Self.transitionRange.upperBound))
+        }
+
+        static func minute(of date: Date, calendar: Calendar = .autoupdatingCurrent) -> Double {
+            let time = calendar.dateComponents([.hour, .minute, .second], from: date)
+            return Double((time.hour ?? 0) * 60 + (time.minute ?? 0)) + Double(time.second ?? 0) / 60
+        }
+
+        func amount(at date: Date) -> Double { amount(atMinute: Self.minute(of: date)) }
+
+        func amount(atMinute minute: Double) -> Double {
+            if let constant { return constant }
+            guard (0..<Self.day).contains(start), (0..<Self.day).contains(end), start != end else { return 0 }
+            let night = Double((end - start + Self.day) % Self.day)
+            let day = Double(Self.day)
+            let elapsed = (minute - Double(start) + day).truncatingRemainder(dividingBy: day)
+            guard transitionMinutes > 0 else { return elapsed < night ? 1 : 0 }
+            let fadeIn = min(transitionMinutes, night)
+            let fadeOut = min(transitionMinutes, day - night)
+            if elapsed < night { return min(elapsed / fadeIn, 1) }
+            return max(1 - (elapsed - night) / fadeOut, 0)
+        }
+    }
+
+    /// A normalized schedule envelope; intensity changes do not restart its clock.
+    struct WarmthTransition: Codable, Equatable {
+        static let duration: TimeInterval = 30 * 60
+        var start: Date
+        var from: Double
+        var target: Double
+
+        init(start: Date, from: Double = 0, target: Double = 0) {
+            self.start = start
+            self.from = from
+            self.target = target
+        }
+
+        var isValid: Bool {
+            start.timeIntervalSince1970.isFinite && from.isFinite && target.isFinite
+                && (0...1).contains(from) && (target == 0 || target == 1)
+        }
+
+        func value(at now: Date) -> Double {
+            let progress = min(max(now.timeIntervalSince(start) / Self.duration, 0), 1)
+            return from + (target - from) * progress
+        }
+
+        func isFading(at now: Date) -> Bool {
+            from != target && now.timeIntervalSince(start) < Self.duration
+        }
+
+        mutating func follow(_ enabled: Bool, at now: Date) {
+            let next = enabled ? 1.0 : 0.0
+            guard next != target else { return }
+            from = value(at: now)
+            target = next
+            start = now
+        }
+    }
+
+    enum DisplayShortcutAction: Equatable { case brighter, dimmer, cooler, warmer }
+
+    static func rightCommandDisplayAction(keyCode: Int, flags: CGEventFlags) -> DisplayShortcutAction? {
+        // NX_DEVICERCMDKEYMASK identifies the physical right Command key.
+        guard flags.contains(.maskCommand), flags.rawValue & 0x10 != 0,
+              flags.intersection([.maskControl, .maskAlternate, .maskShift]).isEmpty else { return nil }
+        switch keyCode {
+        case 31: return .brighter // O
+        case 37: return .dimmer   // L
+        case 35: return .cooler   // P
+        case 41: return .warmer   // semicolon on the US layout
+        default: return nil
+        }
+    }
+
+    static func steppedWarmth(_ current: Double, delta: Double) -> Double {
+        let level = current.isFinite ? current : 0
+        return min(1, max(0, ((level + delta) * 100).rounded() / 100))
+    }
+
     /// A saved display number must fit the system type. Zero means no display.
     static func restorableDisplayID(_ value: Int) -> CGDirectDisplayID? {
         guard let id = CGDirectDisplayID(exactly: value), id != kCGNullDirectDisplay else { return nil }
@@ -587,6 +732,24 @@ enum BrightnessSupport {
     static func scaledGammaTable(_ table: [Float], factor: Float) -> [Float] {
         guard factor < 1 else { return table }
         return table.map { $0 * factor }
+    }
+
+    /// A neutral-to-warm-white filter, independent of brightness. Balanced
+    /// green and blue attenuation retains a warm white rather than stripping
+    /// nearly all blue into a yellow/green cast. This is not display calibration.
+    static func warmthGains(_ intensity: Double) -> (red: Float, green: Float, blue: Float) {
+        let amount = intensity.isFinite ? min(max(intensity, 0), 1) : 0
+        return (1, Float(pow(0.53, amount)), Float(pow(0.27, amount)))
+    }
+
+    static func effectiveWarmth(enabled: Bool, intensity: Double,
+                                followsNightShift: Bool, nightShiftEnabled: Bool?) -> Double {
+        guard enabled, !followsNightShift || nightShiftEnabled == true else { return 0 }
+        return intensity.isFinite ? min(max(intensity, 0), 1) : 0
+    }
+
+    static func displayServiceWanted(controlEnabled: Bool, warmthEnabled: Bool) -> Bool {
+        controlEnabled || warmthEnabled
     }
 
     /// The gamma scale to put back on a software-dimmed display when the

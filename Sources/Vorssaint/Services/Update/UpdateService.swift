@@ -22,6 +22,20 @@ final class UpdateService: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    @Published private(set) var dismissedNoticeVersion =
+        UserDefaults.standard.string(forKey: DefaultsKey.dismissedUpdateBannerVersion)
+
+    var showsAvailableUpdateNotice: Bool {
+        guard case let .available(version) = state else { return false }
+        return version != dismissedNoticeVersion
+    }
+
+    func dismissAvailableUpdateNotice() {
+        guard case let .available(version) = state else { return }
+        UserDefaults.standard.set(version, forKey: DefaultsKey.dismissedUpdateBannerVersion)
+        dismissedNoticeVersion = version
+    }
+
     @Published private(set) var lastChecked: Date?
     /// Markdown release notes for the available update, shown in the pre-install
     /// preview. Set alongside `.available`; cleared otherwise.
